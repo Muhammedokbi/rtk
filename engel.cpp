@@ -1,474 +1,305 @@
-#include <iostream> 
-
- #include <numeric> 
-
- #include <iomanip> 
-
- #include <chrono> 
-
- #include <stdlib.h> 
-
- #include <vector> 
-
- #include <algorithm> 
-
- // Standard includes 
-
- #include <stdio.h> 
-
- #include <string.h> 
-
- #include <string> 
-
-
- #include <queue> 
-
- #include <mutex> 
-
- #include <thread> 
-
-
- // ZED include 
-
- #include <sl/Camera.hpp> 
-
-
- // OpenCV include (for display) 
-
- #include <opencv2/opencv.hpp> 
-
-
- #include <functional> 
-
- #include <memory> 
-
-
- // TCP/IP includes 
-
- #include <sys/socket.h> 
-
- #include <arpa/inet.h> 
-
- #include <unistd.h> 
-
-
- using namespace sl; 
-
- using namespace cv; 
-
- using namespace std::chrono_literals; 
-
- using namespace std::chrono; 
-
- using namespace std; 
-
-
- // ─── UDP Bağlantı Ayarları (main.py ile haberleşmek için) ────────────────── 
-
- const char* UDP_IP   = "127.0.0.1"; 
-
- const int   UDP_PORT = 5005; 
-
- int udp_sock = -1; 
-
- struct sockaddr_in server_addr{}; 
-
- // ─────────────────────────────────────────────────────────────────────────── 
-
-
- InitParameters init_parameters; 
-
- int64_t start, stop; 
-
- int interval = 1000; 
-
- // Create a ZED Camera object 
-
- sl::Mat image; 
-
- cv::Mat cvImage; 
-
-
- sl::Mat depth_map_i; 
-
- cv::Mat cvDepthMap_i; 
-
-
- cv::Mat cvDepthMap; 
-
-
- sl::Mat depth_map; 
-
- cv::Mat obstacleMap; 
-
- std::string pointNumber; 
-
- cv::Scalar pointColor; 
-
-
- int ort_depth = 10; 
-
- int pointCounter = 0; 
-
-
- const int ynoktasi = 50; 
-
-
- std::string distanceText; 
-
- float averageDistance; 
-
- float totalDistance; 
-
-
- const int roi_weight = 1280; 
-
- const int roi_height = 150; 
-
- const int roi_x = 0; 
-
- const int roi_y = 500; 
-
- char key = ' '; 
-
- int kirmizisayac; 
-
- bool isConnected = false; 
-
- string engel_gonder; 
-
-
- std::string mesaj; 
-
- int engelbilgisi_int; 
-
-
- string engelbilgisi; 
-
- string yakinlik; 
-
-
- sl::Camera zed; 
-
- sl::ERROR_CODE returned_state; 
-
-
- bool isOpen = false; 
-
-
- cv::Scalar yellow = cv::Scalar(0, 255, 255); 
-
- cv::Scalar green  = cv::Scalar(0, 255, 0); 
-
- cv::Scalar red    = cv::Scalar(0, 0, 255); 
-
-
- std::vector<Scalar> colors = {red}; 
-
-
- cv::Scalar target  = red; 
-
- cv::Scalar target2 = yellow; 
-
- int serialengel = 14913510; 
-
- int serial2     = 10029681; 
-
-
- // ─── UDP Bağlantısı Kur ve Veri Gönder ───────────────────────────────────── 
-
- void udp_connect() 
-
- { 
-
-     udp_sock = socket(AF_INET, SOCK_DGRAM, 0); 
-
-     if (udp_sock < 0) 
-
-     { 
-
-         std::cerr << "[UDP] Socket oluşturulamadı!" << std::endl; 
-
-         return; 
-
-     } 
-
-
-     server_addr.sin_family = AF_INET; 
-
-     server_addr.sin_port = htons(UDP_PORT); 
-
-     inet_pton(AF_INET, UDP_IP, &server_addr.sin_addr); 
-
-
-
-     std::cout << "[UDP] main.py haberleşmesi için ayarlandı: " 
-
-<< UDP_IP << ":" << UDP_PORT << std::endl; 
-
-     isConnected = true; 
-
- } 
-
-
- void udp_send(const std::string& mesaj) 
-
- { 
-
-     if (udp_sock < 0) 
-
-     { 
-
-         udp_connect(); 
-
-         if (udp_sock < 0) return; 
-
-     } 
-
-
-     std::string payload = mesaj; 
-
-
-     ssize_t sent = sendto(udp_sock, payload.c_str(), payload.size(), 0,
-
- (struct sockaddr*)&server_addr, sizeof(server_addr)); 
-
-     if (sent < 0) 
-
-     { 
-
-         std::cerr << "[UDP] Gönderme hatası." << std::endl; 
-
-     } 
-
- } 
-
- // ────────────────────────────────────────────────────────────────────────── 
-
-
- void opencamera() 
-
- { 
-
-     init_parameters.camera_resolution = RESOLUTION::HD720; 
-
-     init_parameters.depth_mode        = DEPTH_MODE::NEURAL; 
-
-     init_parameters.camera_fps        = 30; 
-
-     init_parameters.input.setFromSerialNumber(serialengel); 
-
-
-     auto returned_state = zed.open(init_parameters); 
-
-     if (returned_state != ERROR_CODE::SUCCESS) 
-
-     { 
-
-
-         std::cout << "Camera Open: " << 
-
-sl::toString(returned_state) << ". Exit program." << 
-
-std::endl; 
-
-         exit(1); 
-
-     } 
-
- } 
-
-
- void camsettings() 
-
- { 
-
-     zed.retrieveImage(image,      VIEW::LEFT); 
-
-     zed.retrieveImage(depth_map_i, VIEW::DEPTH); 
-
-     zed.retrieveMeasure(depth_map,  MEASURE::DEPTH); 
-
-
-
-     cvImage      = cv::Mat(image.getHeight(),      image.getWidth(),   
-
-   CV_8UC4,  image.getPtr<sl::uchar1>(sl::MEM::CPU)); 
-
-
-     cvDepthMap_i = cv::Mat(depth_map_i.getHeight(), 
-
-depth_map_i.getWidth(), CV_8UC4, 
-
-depth_map_i.getPtr<sl::uchar1>(sl::MEM::CPU)); 
-
-
-     cv::cvtColor(cvDepthMap_i, cvDepthMap_i, cv::COLOR_BGRA2GRAY); 
-
-     cv::cvtColor(cvDepthMap_i, cvDepthMap_i, cv::COLOR_GRAY2BGR); 
-
-
-
-     cvDepthMap = cv::Mat(depth_map.getHeight(), depth_map.getWidth(), 
-
-CV_32FC1, depth_map.getPtr<sl::uchar1>(sl::MEM::CPU)); 
-
-
-     cv::Rect roi(roi_x, roi_y, roi_weight, roi_height); 
-
-     obstacleMap = cvDepthMap_i(roi); 
-
- } 
-
-
- void goruntuler() 
-
- { 
-
-     cv::imshow("Image",      cvImage); 
-
-     cv::imshow("Depth Map i", cvDepthMap_i); 
-
- } 
-
-
- void points() 
-{ 
-    pointCounter = 0; 
-    colors.clear(); 
-
-    for (int i = 400; i < obstacleMap.cols - 400; i += 40) 
-    { 
-        std::vector<float> distances; 
-        cv::Point point(i, ynoktasi); 
-        distances.clear(); 
-
-        for (int j = 0; j < ort_depth; j++) 
-        { 
-            float distance = cvDepthMap.at<float>(500, i) / 1000.0f; 
-            distances.push_back(distance); 
-        } 
-
-        totalDistance   = std::accumulate(distances.begin(), distances.end(), 0.0); 
-        averageDistance = totalDistance / distances.size(); 
-        std::stringstream stream; 
-        stream << std::fixed << std::setprecision(2) << averageDistance; 
-        distanceText = stream.str(); 
-
-        // DEĞİŞİKLİK BURADA: 4.0'dan küçük ve 1.0'dan büyükse SARI (yavaşla), 1.0'dan küçükse KIRMIZI (dur)
-        pointColor = (4.0 > averageDistance) 
-                          ? ((1.0 < averageDistance) ? cv::Scalar(0, 255, 255) : cv::Scalar(0, 0, 255)) 
-                          : cv::Scalar(0, 255, 0); 
-
-        cv::circle(obstacleMap, point, 5, pointColor, -1); 
-        colors.push_back(pointColor); 
-
-        pointNumber = std::to_string(pointCounter); 
-
-        cv::putText(obstacleMap, pointNumber,   cv::Point(i, ynoktasi + 20), cv::FONT_HERSHEY_SIMPLEX, 0.4, cv::Scalar(0, 0, 255), 1); 
-        cv::putText(obstacleMap, distanceText,  cv::Point(i, ynoktasi - 20), cv::FONT_HERSHEY_SIMPLEX, 0.4, cv::Scalar(0, 255, 0), 1); 
-        pointCounter++; 
-
-        goruntuler(); 
-    } 
+#include <iostream>
+#include <numeric>
+#include <iomanip>
+#include <chrono>
+#include <stdlib.h>
+#include <vector>
+#include <algorithm>
+#include <stdio.h>
+#include <string.h>
+#include <string>
+#include <sstream>
+#include <queue>
+#include <mutex>
+#include <thread>
+#include <atomic>
+
+#include <sl/Camera.hpp>
+#include <opencv2/opencv.hpp>
+#include <functional>
+#include <memory>
+#include <sys/socket.h>
+#include <arpa/inet.h>
+#include <unistd.h>
+
+using namespace sl;
+using namespace cv;
+using namespace std::chrono_literals;
+using namespace std::chrono;
+using namespace std;
+
+// ─── UDP: engel.cpp → main.py (SN500/SN600 ve tarama sonuçları) ──────────────
+const char* UDP_IP   = "127.0.0.1";
+const int   UDP_PORT = 5005;
+int udp_sock = -1;
+struct sockaddr_in server_addr{};
+
+// ─── UDP: main.py → engel.cpp (TARA_SOL / TARA_SAG / NORMAL komutları) ──────
+const int UDP_RECV_PORT = 5006;
+int udp_recv_sock = -1;
+
+// ─── Tarama Modu ─────────────────────────────────────────────────────────────
+// NORMAL   : sürekli önü tara, SN500/SN600 gönder
+// DURAKLAT : engel algılandı, main.py servo işini bitirene kadar tarama yapma
+// TARA_SOL : main.py "TARA_SOL" gönderdi → sol bölgeyi tara, sonucu gönder
+// TARA_SAG : main.py "TARA_SAG" gönderdi → sağ bölgeyi tara, sonucu gönder
+enum class Mod { NORMAL, DURAKLAT, TARA_SOL, TARA_SAG };
+std::atomic<Mod> mod{ Mod::NORMAL };
+
+// ─── Kamera / ZED ────────────────────────────────────────────────────────────
+sl::Camera zed;
+sl::ERROR_CODE returned_state;
+sl::Mat image, depth_map_i, depth_map;
+cv::Mat cvImage, cvDepthMap_i, cvDepthMap, obstacleMap;
+
+const int roi_x = 0, roi_y = 500;
+const int roi_weight = 1280, roi_height = 150;
+const int ynoktasi = 50;
+const int ort_depth = 10;
+int serialengel = 14913510;
+
+cv::Scalar yellow = cv::Scalar(0, 255, 255);
+cv::Scalar green  = cv::Scalar(0, 255, 0);
+cv::Scalar red    = cv::Scalar(0, 0, 255);
+
+// ─── UDP Gönder ──────────────────────────────────────────────────────────────
+void udp_connect()
+{
+    udp_sock = socket(AF_INET, SOCK_DGRAM, 0);
+    if (udp_sock < 0) { cerr << "[UDP] Socket hatası!" << endl; return; }
+    server_addr.sin_family = AF_INET;
+    server_addr.sin_port   = htons(UDP_PORT);
+    inet_pton(AF_INET, UDP_IP, &server_addr.sin_addr);
+    cout << "[UDP] main.py → " << UDP_IP << ":" << UDP_PORT << endl;
 }
 
-void gonder() 
-{ 
-    int cnt = count(colors.begin(), colors.end(), target); 
-    if (cnt > 0) 
-    { 
-        engelbilgisi = "SN500"; // 1 metrenin altı (Kırmızı): Engel var, DUR!
-    } 
-    else 
-    { 
-        int cnt2 = count(colors.begin(), colors.end(), target2); 
-        if (cnt2 > 0) 
-            engelbilgisi = "SN600"; // 1.0 - 4.0 metre arası (Sarı): YAVAŞLA
-        else 
-            engelbilgisi = "SN600"; // 4.0 metrenin üzeri (Yeşil): Engel yok, İLERİ
-    } 
-
-    static std::string last_sent = ""; 
-    static auto last_time = std::chrono::steady_clock::now(); 
-    auto now = std::chrono::steady_clock::now(); 
-    float elapsed = std::chrono::duration<float>(now - last_time).count(); 
-
-    if (engelbilgisi != last_sent || elapsed > 1.0f) { 
-        udp_send(engelbilgisi); 
-        std::this_thread::sleep_for(std::chrono::milliseconds(20)); 
-        last_sent = engelbilgisi; 
-        last_time = now; 
-    } 
+void udp_send(const string& mesaj)
+{
+    if (udp_sock < 0) { udp_connect(); if (udp_sock < 0) return; }
+    sendto(udp_sock, mesaj.c_str(), mesaj.size(), 0,
+           (struct sockaddr*)&server_addr, sizeof(server_addr));
 }
- void client() 
 
- { 
+// ─── Komut Dinleyici Thread: main.py → engel.cpp ─────────────────────────────
+// "TARA_SOL", "TARA_SAG", "NORMAL", "DURAKLAT" string komutlarını dinler
+void komut_dinle()
+{
+    udp_recv_sock = socket(AF_INET, SOCK_DGRAM, 0);
+    if (udp_recv_sock < 0) { cerr << "[RECV] Socket hatası!" << endl; return; }
 
-     // İlk bağlantıyı kur 
+    struct timeval tv{}; tv.tv_sec = 0; tv.tv_usec = 100000;
+    setsockopt(udp_recv_sock, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
 
-     udp_connect(); 
+    struct sockaddr_in addr{};
+    addr.sin_family      = AF_INET;
+    addr.sin_addr.s_addr = INADDR_ANY;
+    addr.sin_port        = htons(UDP_RECV_PORT);
 
+    if (bind(udp_recv_sock, (struct sockaddr*)&addr, sizeof(addr)) < 0) {
+        cerr << "[RECV] Bind hatası (port " << UDP_RECV_PORT << ")" << endl;
+        close(udp_recv_sock); return;
+    }
+    cout << "[RECV] Komut dinleyici başladı (port " << UDP_RECV_PORT << ")" << endl;
 
-     while (true) 
+    char buf[64];
+    while (true) {
+        ssize_t n = recvfrom(udp_recv_sock, buf, sizeof(buf)-1, 0, nullptr, nullptr);
+        if (n <= 0) continue;
+        buf[n] = '\0';
+        string k(buf);
 
-     { 
+        if      (k == "TARA_SOL")  { mod.store(Mod::TARA_SOL);  cout << "[MOD] TARA_SOL" << endl; }
+        else if (k == "TARA_SAG")  { mod.store(Mod::TARA_SAG);  cout << "[MOD] TARA_SAG" << endl; }
+        else if (k == "NORMAL")    { mod.store(Mod::NORMAL);     cout << "[MOD] NORMAL"   << endl; }
+        else if (k == "DURAKLAT")  { mod.store(Mod::DURAKLAT);  cout << "[MOD] DURAKLAT" << endl; }
+    }
+}
 
-         returned_state = zed.grab(); 
+// ─── Kamera Aç ───────────────────────────────────────────────────────────────
+void opencamera()
+{
+    sl::InitParameters p;
+    p.camera_resolution = RESOLUTION::HD720;
+    p.depth_mode        = DEPTH_MODE::NEURAL;
+    p.camera_fps        = 30;
+    p.input.setFromSerialNumber(serialengel);
+    auto s = zed.open(p);
+    if (s != ERROR_CODE::SUCCESS) {
+        cout << "Camera Open: " << sl::toString(s) << ". Exit." << endl;
+        exit(1);
+    }
+}
 
+// ─── Frame Çek ───────────────────────────────────────────────────────────────
+void camsettings()
+{
+    zed.retrieveImage(image,       VIEW::LEFT);
+    zed.retrieveImage(depth_map_i, VIEW::DEPTH);
+    zed.retrieveMeasure(depth_map,  MEASURE::DEPTH);
 
-         if (returned_state == ERROR_CODE::SUCCESS) 
+    cvImage = cv::Mat(image.getHeight(), image.getWidth(),
+                      CV_8UC4, image.getPtr<sl::uchar1>(sl::MEM::CPU));
 
-         { 
+    cvDepthMap_i = cv::Mat(depth_map_i.getHeight(), depth_map_i.getWidth(),
+                           CV_8UC4, depth_map_i.getPtr<sl::uchar1>(sl::MEM::CPU));
+    cv::cvtColor(cvDepthMap_i, cvDepthMap_i, cv::COLOR_BGRA2GRAY);
+    cv::cvtColor(cvDepthMap_i, cvDepthMap_i, cv::COLOR_GRAY2BGR);
 
-             camsettings(); 
+    cvDepthMap = cv::Mat(depth_map.getHeight(), depth_map.getWidth(),
+                         CV_32FC1, depth_map.getPtr<sl::uchar1>(sl::MEM::CPU));
 
-             points(); 
+    cv::Rect roi(roi_x, roi_y, roi_weight, roi_height);
+    obstacleMap = cvDepthMap_i(roi);
+}
 
-             gonder(); 
+// ─── Bölge Tara ──────────────────────────────────────────────────────────────
+// x_min / x_max: kamera görüntüsündeki x aralığı
+// Dönüş: true = engel var (kırmızı veya sarı nokta çıktı)
+bool bolge_tara(int x_min, int x_max)
+{
+    vector<cv::Scalar> colors;
 
-             cout << "Durum: " << engelbilgisi << endl; 
+    for (int i = x_min; i < x_max; i += 40) {
+        vector<float> distances;
+        for (int j = 0; j < ort_depth; j++)
+            distances.push_back(cvDepthMap.at<float>(500, i) / 1000.0f);
 
+        float avg = accumulate(distances.begin(), distances.end(), 0.0f) / distances.size();
 
-             char k = waitKey(1); 
+        cv::Scalar renk = (avg < 1.0f) ? red
+                        : (avg < 4.0f) ? yellow
+                        : green;
 
-             if (k == 27 || k == 113) // ESC veya 'q' 
+        int px = i - roi_x;
+        if (px >= 0 && px < obstacleMap.cols) {
+            cv::circle(obstacleMap, cv::Point(px, ynoktasi), 5, renk, -1);
+            stringstream ss; ss << fixed << setprecision(2) << avg;
+            cv::putText(obstacleMap, ss.str(),
+                        cv::Point(px, ynoktasi - 20),
+                        cv::FONT_HERSHEY_SIMPLEX, 0.4, green, 1);
+        }
+        colors.push_back(renk);
+    }
 
-             { 
+    int kirmizi = count(colors.begin(), colors.end(), red);
+    int sari    = count(colors.begin(), colors.end(), yellow);
+    // Kırmızı VEYA sarı varsa engel say
+    return (kirmizi > 0 || sari > 0);
+}
 
-                 destroyAllWindows(); 
+// ─── Görüntü Göster ──────────────────────────────────────────────────────────
+void goruntuler()
+{
+    cv::imshow("Image",      cvImage);
+    cv::imshow("Depth Map",  cvDepthMap_i);
+    cv::imshow("Obstacle",   obstacleMap);
+}
 
-                 if (udp_sock >= 0) close(udp_sock); 
+// ─── Ana İşlem ───────────────────────────────────────────────────────────────
+void isle()
+{
+    // Tarama sayacları (3 frame ortalaması için)
+    static int  tara_frame   = 0;
+    static bool tara_engel   = false;
 
-                 exit(0); 
+    Mod m = mod.load();
 
-             } 
+    if (m == Mod::NORMAL) {
+        // ── Önü tara ─────────────────────────────────────────────────────────
+        // Nokta renklerini ayrı say
+        vector<cv::Scalar> on_colors;
+        for (int i = 400; i < 880; i += 40) {
+            vector<float> distances;
+            for (int j = 0; j < ort_depth; j++)
+                distances.push_back(cvDepthMap.at<float>(500, i) / 1000.0f);
+            float avg = accumulate(distances.begin(), distances.end(), 0.0f) / distances.size();
+            cv::Scalar renk = (avg < 1.0f) ? red : (avg < 4.0f) ? yellow : green;
+            on_colors.push_back(renk);
+        }
+        int kirmizi_on = count(on_colors.begin(), on_colors.end(), red);
+        int sari_on    = count(on_colors.begin(), on_colors.end(), yellow);
 
-         } 
+        static string last = "";
+        static auto   lt   = steady_clock::now();
+        auto now     = steady_clock::now();
+        float elapsed = duration<float>(now - lt).count();
 
-     } 
+        string bilgi;
+        if      (kirmizi_on > 0) bilgi = "SN500";   // <1m → DUR + tarama
+        else                     bilgi = "SN600";   // sarı veya yeşil → İLERİ (sarı yavaşlatmaz)
 
- } 
+        if (bilgi != last || elapsed > 1.0f) {
+            udp_send(bilgi);
+            last = bilgi; lt = now;
+        }
+        cout << "[NORMAL] " << bilgi << endl;
 
+    } else if (m == Mod::DURAKLAT) {
+        // ── Engel algılandı, servo dönüyor, biz bekliyoruz ───────────────────
+        // Hiçbir şey göndermiyoruz, main.py zaten SPEED_STOP'ta
+        cout << "[DURAKLAT] Servo bekleniyor..." << endl;
 
- int main(int argc, char *argv[]) 
+    } else if (m == Mod::TARA_SOL) {
+        // ── Kamera sola döndü → görüntünün ortasını tara ─────────────────────
+        bool engel = bolge_tara(400, 880);
+        tara_frame++;
+        if (engel) tara_engel = true;
 
- { 
+        cout << "[TARA_SOL] frame=" << tara_frame << " engel=" << engel << endl;
 
-     while (1) 
+        if (tara_frame >= 3) {
+            string sonuc = tara_engel ? "solEngel" : "solTemiz";
+            udp_send(sonuc);
+            cout << "[TARA_SOL] Sonuç: " << sonuc << endl;
+            tara_frame = 0; tara_engel = false;
+            mod.store(Mod::DURAKLAT);
+        }
 
-     { 
+    } else if (m == Mod::TARA_SAG) {
+        // ── Kamera sağa döndü → görüntünün ortasını tara ─────────────────────
+        bool engel = bolge_tara(400, 880);
+        tara_frame++;
+        if (engel) tara_engel = true;
 
-         opencamera(); 
+        cout << "[TARA_SAG] frame=" << tara_frame << " engel=" << engel << endl;
 
-         returned_state = zed.grab(); 
+        if (tara_frame >= 3) {
+            string sonuc = tara_engel ? "sagEngel" : "sagTemiz";
+            udp_send(sonuc);
+            cout << "[TARA_SAG] Sonuç: " << sonuc << endl;
+            tara_frame = 0; tara_engel = false;
+            mod.store(Mod::DURAKLAT);
+        }
+    }
+}
 
-         client(); 
+// ─── Ana Döngü ───────────────────────────────────────────────────────────────
+void client()
+{
+    udp_connect();
+    while (true) {
+        returned_state = zed.grab();
+        if (returned_state == ERROR_CODE::SUCCESS) {
+            camsettings();
+            isle();
+            goruntuler();
+            char k = waitKey(1);
+            if (k == 27 || k == 'q') {
+                destroyAllWindows();
+                if (udp_sock >= 0)      close(udp_sock);
+                if (udp_recv_sock >= 0) close(udp_recv_sock);
+                exit(0);
+            }
+        }
+    }
+}
 
-     } 
-
-     zed.close(); 
-
-     return 0; 
-
- } 
+int main(int argc, char* argv[])
+{
+    opencamera();
+    thread t(komut_dinle);
+    t.detach();
+    client();
+    zed.close();
+    return 0;
+}

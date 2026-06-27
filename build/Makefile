@@ -129,6 +129,19 @@ engel_projesi/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/engel_projesi.dir/build.make CMakeFiles/engel_projesi.dir/build
 .PHONY : engel_projesi/fast
 
+#=============================================================================
+# Target rules for targets named engeldenKC
+
+# Build rule for target.
+engeldenKC: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 engeldenKC
+.PHONY : engeldenKC
+
+# fast build rule for target.
+engeldenKC/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engeldenKC.dir/build.make CMakeFiles/engeldenKC.dir/build
+.PHONY : engeldenKC/fast
+
 engel.o: engel.cpp.o
 .PHONY : engel.o
 
@@ -153,6 +166,30 @@ engel.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/engel_projesi.dir/build.make CMakeFiles/engel_projesi.dir/engel.cpp.s
 .PHONY : engel.cpp.s
 
+engeldenKC.o: engeldenKC.cpp.o
+.PHONY : engeldenKC.o
+
+# target to build an object file
+engeldenKC.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engeldenKC.dir/build.make CMakeFiles/engeldenKC.dir/engeldenKC.cpp.o
+.PHONY : engeldenKC.cpp.o
+
+engeldenKC.i: engeldenKC.cpp.i
+.PHONY : engeldenKC.i
+
+# target to preprocess a source file
+engeldenKC.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engeldenKC.dir/build.make CMakeFiles/engeldenKC.dir/engeldenKC.cpp.i
+.PHONY : engeldenKC.cpp.i
+
+engeldenKC.s: engeldenKC.cpp.s
+.PHONY : engeldenKC.s
+
+# target to generate assembly for a file
+engeldenKC.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engeldenKC.dir/build.make CMakeFiles/engeldenKC.dir/engeldenKC.cpp.s
+.PHONY : engeldenKC.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -162,9 +199,13 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... engel_projesi"
+	@echo "... engeldenKC"
 	@echo "... engel.o"
 	@echo "... engel.i"
 	@echo "... engel.s"
+	@echo "... engeldenKC.o"
+	@echo "... engeldenKC.i"
+	@echo "... engeldenKC.s"
 .PHONY : help
 
 

@@ -1,3 +1,4 @@
 /home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles/engel_projesi.dir
+/home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles/engeldenKC.dir
 /home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles/edit_cache.dir
 /home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles/rebuild_cache.dir

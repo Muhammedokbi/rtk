@@ -64,6 +64,7 @@ CMAKE_BINARY_DIR = /home/lagaca/Downloads/rtk-harita/rtk/build
 
 # The main recursive "all" target.
 all: CMakeFiles/engel_projesi.dir/all
+all: CMakeFiles/engeldenKC.dir/all
 .PHONY : all
 
 # The main recursive "preinstall" target.
@@ -72,6 +73,7 @@ preinstall:
 
 # The main recursive "clean" target.
 clean: CMakeFiles/engel_projesi.dir/clean
+clean: CMakeFiles/engeldenKC.dir/clean
 .PHONY : clean
 
 #=============================================================================
@@ -99,6 +101,32 @@ engel_projesi: CMakeFiles/engel_projesi.dir/rule
 CMakeFiles/engel_projesi.dir/clean:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/engel_projesi.dir/build.make CMakeFiles/engel_projesi.dir/clean
 .PHONY : CMakeFiles/engel_projesi.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/engeldenKC.dir
+
+# All Build rule for target.
+CMakeFiles/engeldenKC.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engeldenKC.dir/build.make CMakeFiles/engeldenKC.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engeldenKC.dir/build.make CMakeFiles/engeldenKC.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles --progress-num=3,4 "Built target engeldenKC"
+.PHONY : CMakeFiles/engeldenKC.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/engeldenKC.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles 2
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/engeldenKC.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles 0
+.PHONY : CMakeFiles/engeldenKC.dir/rule
+
+# Convenience name for target.
+engeldenKC: CMakeFiles/engeldenKC.dir/rule
+.PHONY : engeldenKC
+
+# clean rule for target.
+CMakeFiles/engeldenKC.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/engeldenKC.dir/build.make CMakeFiles/engeldenKC.dir/clean
+.PHONY : CMakeFiles/engeldenKC.dir/clean
 
 #=============================================================================
 # Special targets to cleanup operation of make.

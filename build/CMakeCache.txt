@@ -149,7 +149,7 @@ CMAKE_PROJECT_DESCRIPTION:STATIC=
 CMAKE_PROJECT_HOMEPAGE_URL:STATIC=
 
 //Value Computed by CMake
-CMAKE_PROJECT_NAME:STATIC=ZED_Obstacle_Detection
+CMAKE_PROJECT_NAME:STATIC=otonom_arac
 
 //Path to a program.
 CMAKE_RANLIB:FILEPATH=/usr/bin/ranlib
@@ -370,13 +370,13 @@ ZED_DIR:PATH=/usr/local/zed
 ZED_FOUND:BOOL=TRUE
 
 //Value Computed by CMake
-ZED_Obstacle_Detection_BINARY_DIR:STATIC=/home/lagaca/Downloads/rtk-harita/rtk/build
+otonom_arac_BINARY_DIR:STATIC=/home/lagaca/Downloads/rtk-harita/rtk/build
 
 //Value Computed by CMake
-ZED_Obstacle_Detection_IS_TOP_LEVEL:STATIC=ON
+otonom_arac_IS_TOP_LEVEL:STATIC=ON
 
 //Value Computed by CMake
-ZED_Obstacle_Detection_SOURCE_DIR:STATIC=/home/lagaca/Downloads/rtk-harita/rtk
+otonom_arac_SOURCE_DIR:STATIC=/home/lagaca/Downloads/rtk-harita/rtk
 
 
 ########################
