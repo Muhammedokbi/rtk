@@ -375,7 +375,7 @@ def main():
     sock.connect((TCP_IP, TCP_PORT))
     print("[INFO] TCP bağlandı.")
     threading.Thread(target=udp_listener, daemon=True).start()
-    send_speed(sock, SPEED_FWD)
+    send_speed(sock, SPEED_STOP)   # Başlangıç konumu belirlenene kadar dur
 
     # 3) BAŞLANGIÇ KONUMU
     print("[INFO] Başlangıç konumu belirleniyor (lütfen bekleyin)...")
@@ -397,6 +397,8 @@ def main():
               f"(yayılma {spread:.2f}m, yön {hd})")
 
     # 4) SÜRÜŞ
+    print("[INFO] Başlangıç konumu belirlendi, sürüş başlıyor.")
+    send_speed(sock, SPEED_FWD)   # Artık hareket edebilir
     steer_state = float(STEER_CENTER)
     prev_diff = 0.0
     last_lat = last_lon = None
