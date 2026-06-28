@@ -83,6 +83,7 @@ TARA_TIMEOUT = 10.0
 
 # Global motor soketi — kaçış thread'i yeniden bağlayabilsin
 motor_sock_global = None
+obstacle_speed  = 600   # SPEED_FWD ile başla
 engel_algilandi = False
 kacis_aktif     = False
 
@@ -574,7 +575,7 @@ def send_speed(sock, speed):
 
 # ============================ MAIN ============================================
 def main():
-    global obstacle_speed, engel_algilandi, kacis_aktif
+    global obstacle_speed, engel_algilandi, kacis_aktif, motor_sock_global
 
     pist  = read_waypoints(PIST_CSV)
     hedef = read_waypoints(HEDEF_CSV)
@@ -640,7 +641,7 @@ def main():
 
     # 4) SÜRÜŞ
     print("[INFO] Sürüş başlıyor.")
-    send_speed(motor_sock, SPEED_FWD)
+    send_speed(motor_sock_global, SPEED_FWD)
     steer_state = float(STEER_CENTER)
     prev_diff   = 0.0
     last_lat = last_lon = None
@@ -657,10 +658,12 @@ def main():
             if msg.hdg != 65535:
                 cur_hdg = msg.hdg / 100.0
                 last_hdg = cur_hdg
-                with pusula_lock:
-                    son_pusula = cur_hdg
             else:
                 cur_hdg = last_hdg
+            # Her durumda güncelle (65535 değilse)
+            if cur_hdg != 0.0:
+                with pusula_lock:
+                    son_pusula = cur_hdg
 
             # GPS zıplama filtresi
             if last_lat is not None:
@@ -784,6 +787,6 @@ def main():
         mav.close()
         cv2.destroyAllWindows()
 
-
+#tamam yapti klaçti ama gps kulanarak yeni rota yapsn kaçka manevrasi gibi o kirmizi nin etraninndan dolan masi için çunku geri gitti falan yapti da yanliş yerden gps ile geldigi için yanliş duz girmedi zaten yamuk girdi 
 if __name__ == "__main__":
     main()
