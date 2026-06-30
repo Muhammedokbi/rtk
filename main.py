@@ -26,7 +26,7 @@ import numpy as np
 from pymavlink import mavutil
 
 # ======================= AYARLAR =======================
-TCP_IP      = "192.168.1.126"
+TCP_IP      = "192.168.1.213"
 TCP_PORT    = 12345            # Motor ESP
 MAV_SERIAL  = "/dev/ttyACM0"
 MAV_BAUD    = 57600
