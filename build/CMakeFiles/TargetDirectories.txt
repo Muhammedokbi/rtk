@@ -1,4 +1,8 @@
+/home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles/uninstall.dir
+/home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles/otonom_arac_uninstall.dir
 /home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles/engel_projesi.dir
 /home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles/engeldenKC.dir
+/home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles/lidar_gorsel.dir
+/home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles/test.dir
 /home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles/edit_cache.dir
 /home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles/rebuild_cache.dir

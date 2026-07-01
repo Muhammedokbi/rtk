@@ -65,6 +65,7 @@ CMAKE_BINARY_DIR = /home/lagaca/Downloads/rtk-harita/rtk/build
 # The main recursive "all" target.
 all: CMakeFiles/engel_projesi.dir/all
 all: CMakeFiles/engeldenKC.dir/all
+all: CMakeFiles/lidar_gorsel.dir/all
 .PHONY : all
 
 # The main recursive "preinstall" target.
@@ -72,9 +73,64 @@ preinstall:
 .PHONY : preinstall
 
 # The main recursive "clean" target.
+clean: CMakeFiles/uninstall.dir/clean
+clean: CMakeFiles/otonom_arac_uninstall.dir/clean
 clean: CMakeFiles/engel_projesi.dir/clean
 clean: CMakeFiles/engeldenKC.dir/clean
+clean: CMakeFiles/lidar_gorsel.dir/clean
 .PHONY : clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/uninstall.dir
+
+# All Build rule for target.
+CMakeFiles/uninstall.dir/all: CMakeFiles/otonom_arac_uninstall.dir/all
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/uninstall.dir/build.make CMakeFiles/uninstall.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/uninstall.dir/build.make CMakeFiles/uninstall.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles --progress-num= "Built target uninstall"
+.PHONY : CMakeFiles/uninstall.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/uninstall.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles 0
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/uninstall.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles 0
+.PHONY : CMakeFiles/uninstall.dir/rule
+
+# Convenience name for target.
+uninstall: CMakeFiles/uninstall.dir/rule
+.PHONY : uninstall
+
+# clean rule for target.
+CMakeFiles/uninstall.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/uninstall.dir/build.make CMakeFiles/uninstall.dir/clean
+.PHONY : CMakeFiles/uninstall.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/otonom_arac_uninstall.dir
+
+# All Build rule for target.
+CMakeFiles/otonom_arac_uninstall.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/otonom_arac_uninstall.dir/build.make CMakeFiles/otonom_arac_uninstall.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/otonom_arac_uninstall.dir/build.make CMakeFiles/otonom_arac_uninstall.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles --progress-num= "Built target otonom_arac_uninstall"
+.PHONY : CMakeFiles/otonom_arac_uninstall.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/otonom_arac_uninstall.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles 0
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/otonom_arac_uninstall.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles 0
+.PHONY : CMakeFiles/otonom_arac_uninstall.dir/rule
+
+# Convenience name for target.
+otonom_arac_uninstall: CMakeFiles/otonom_arac_uninstall.dir/rule
+.PHONY : otonom_arac_uninstall
+
+# clean rule for target.
+CMakeFiles/otonom_arac_uninstall.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/otonom_arac_uninstall.dir/build.make CMakeFiles/otonom_arac_uninstall.dir/clean
+.PHONY : CMakeFiles/otonom_arac_uninstall.dir/clean
 
 #=============================================================================
 # Target rules for target CMakeFiles/engel_projesi.dir
@@ -127,6 +183,32 @@ engeldenKC: CMakeFiles/engeldenKC.dir/rule
 CMakeFiles/engeldenKC.dir/clean:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/engeldenKC.dir/build.make CMakeFiles/engeldenKC.dir/clean
 .PHONY : CMakeFiles/engeldenKC.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/lidar_gorsel.dir
+
+# All Build rule for target.
+CMakeFiles/lidar_gorsel.dir/all:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lidar_gorsel.dir/build.make CMakeFiles/lidar_gorsel.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lidar_gorsel.dir/build.make CMakeFiles/lidar_gorsel.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles --progress-num=5,6 "Built target lidar_gorsel"
+.PHONY : CMakeFiles/lidar_gorsel.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/lidar_gorsel.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles 2
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/lidar_gorsel.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/lagaca/Downloads/rtk-harita/rtk/build/CMakeFiles 0
+.PHONY : CMakeFiles/lidar_gorsel.dir/rule
+
+# Convenience name for target.
+lidar_gorsel: CMakeFiles/lidar_gorsel.dir/rule
+.PHONY : lidar_gorsel
+
+# clean rule for target.
+CMakeFiles/lidar_gorsel.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lidar_gorsel.dir/build.make CMakeFiles/lidar_gorsel.dir/clean
+.PHONY : CMakeFiles/lidar_gorsel.dir/clean
 
 #=============================================================================
 # Special targets to cleanup operation of make.

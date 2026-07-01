@@ -65,6 +65,16 @@ CMAKE_BINARY_DIR = /home/lagaca/Downloads/rtk-harita/rtk/build
 #=============================================================================
 # Targets provided globally by CMake.
 
+# Special rule for the target test
+test:
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Running tests..."
+	/usr/bin/ctest --force-new-ctest-process $(ARGS)
+.PHONY : test
+
+# Special rule for the target test
+test/fast: test
+.PHONY : test/fast
+
 # Special rule for the target edit_cache
 edit_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "No interactive CMake dialog available..."
@@ -117,6 +127,32 @@ depend:
 .PHONY : depend
 
 #=============================================================================
+# Target rules for targets named uninstall
+
+# Build rule for target.
+uninstall: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 uninstall
+.PHONY : uninstall
+
+# fast build rule for target.
+uninstall/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/uninstall.dir/build.make CMakeFiles/uninstall.dir/build
+.PHONY : uninstall/fast
+
+#=============================================================================
+# Target rules for targets named otonom_arac_uninstall
+
+# Build rule for target.
+otonom_arac_uninstall: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 otonom_arac_uninstall
+.PHONY : otonom_arac_uninstall
+
+# fast build rule for target.
+otonom_arac_uninstall/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/otonom_arac_uninstall.dir/build.make CMakeFiles/otonom_arac_uninstall.dir/build
+.PHONY : otonom_arac_uninstall/fast
+
+#=============================================================================
 # Target rules for targets named engel_projesi
 
 # Build rule for target.
@@ -141,6 +177,19 @@ engeldenKC: cmake_check_build_system
 engeldenKC/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/engeldenKC.dir/build.make CMakeFiles/engeldenKC.dir/build
 .PHONY : engeldenKC/fast
+
+#=============================================================================
+# Target rules for targets named lidar_gorsel
+
+# Build rule for target.
+lidar_gorsel: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 lidar_gorsel
+.PHONY : lidar_gorsel
+
+# fast build rule for target.
+lidar_gorsel/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lidar_gorsel.dir/build.make CMakeFiles/lidar_gorsel.dir/build
+.PHONY : lidar_gorsel/fast
 
 engel.o: engel.cpp.o
 .PHONY : engel.o
@@ -190,6 +239,30 @@ engeldenKC.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/engeldenKC.dir/build.make CMakeFiles/engeldenKC.dir/engeldenKC.cpp.s
 .PHONY : engeldenKC.cpp.s
 
+lidar_gorsel.o: lidar_gorsel.cpp.o
+.PHONY : lidar_gorsel.o
+
+# target to build an object file
+lidar_gorsel.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lidar_gorsel.dir/build.make CMakeFiles/lidar_gorsel.dir/lidar_gorsel.cpp.o
+.PHONY : lidar_gorsel.cpp.o
+
+lidar_gorsel.i: lidar_gorsel.cpp.i
+.PHONY : lidar_gorsel.i
+
+# target to preprocess a source file
+lidar_gorsel.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lidar_gorsel.dir/build.make CMakeFiles/lidar_gorsel.dir/lidar_gorsel.cpp.i
+.PHONY : lidar_gorsel.cpp.i
+
+lidar_gorsel.s: lidar_gorsel.cpp.s
+.PHONY : lidar_gorsel.s
+
+# target to generate assembly for a file
+lidar_gorsel.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/lidar_gorsel.dir/build.make CMakeFiles/lidar_gorsel.dir/lidar_gorsel.cpp.s
+.PHONY : lidar_gorsel.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -198,14 +271,21 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
+	@echo "... test"
+	@echo "... otonom_arac_uninstall"
+	@echo "... uninstall"
 	@echo "... engel_projesi"
 	@echo "... engeldenKC"
+	@echo "... lidar_gorsel"
 	@echo "... engel.o"
 	@echo "... engel.i"
 	@echo "... engel.s"
 	@echo "... engeldenKC.o"
 	@echo "... engeldenKC.i"
 	@echo "... engeldenKC.s"
+	@echo "... lidar_gorsel.o"
+	@echo "... lidar_gorsel.i"
+	@echo "... lidar_gorsel.s"
 .PHONY : help
 
 
